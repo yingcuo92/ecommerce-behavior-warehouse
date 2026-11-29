@@ -2,7 +2,7 @@
 
 一个面向学习和求职展示的端到端数据工程项目：将公开电商用户行为数据按 ODS、DWD、DWS、ADS 四层建模，使用 Spark SQL 完成清洗与指标计算，并将结果写入 MySQL，最终通过简单看板展示经营指标。
 
-> 当前状态：已完成数据画像、数据字典和开发样本生成器；Spark 数据导入与分层建模尚在开发。
+> 当前状态：已完成数据画像和 ODS 按日期分区导入；DWD、DWS、ADS 尚在开发。
 
 ## 当前进度
 
@@ -10,7 +10,8 @@
 - [x] 完成 `events.csv`、类目表和商品属性文件的规模检查
 - [x] 完成数据字典和可重复运行的数据画像脚本
 - [x] 生成包含浏览、加购和交易的 14 天开发样本
-- [ ] 搭建 PySpark 环境并完成 ODS 导入
+- [x] 搭建 Python 3.11、Java 17 和 PySpark 3.5.3 环境
+- [x] 将 2,756,101 条原始事件按 `dt` 写入 139 个 ODS 日期分区
 - [ ] 完成 DWD、DWS、ADS 模型和指标
 
 ## 项目目标
@@ -52,7 +53,9 @@ PySpark / Spark SQL 清洗与建模
 ## 技术栈
 
 - Python
-- PySpark / Spark SQL
+- Python 3.11
+- Java 17
+- PySpark 3.5.3 / Spark SQL
 - Parquet
 - MySQL
 - Git
@@ -81,7 +84,7 @@ PySpark / Spark SQL 清洗与建模
 ## MVP 验收标准
 
 - [ ] 能启动一次完整的端到端任务
-- [ ] 原始数据按日期写入 ODS
+- [x] 原始数据按日期写入 ODS
 - [ ] 完成 DWD、DWS、ADS 核心表
 - [ ] 至少输出 5 个业务指标
 - [ ] 同一天的数据重复运行不会产生重复结果
@@ -96,24 +99,40 @@ PySpark / Spark SQL 清洗与建模
 
 - 字段和业务键说明：[`docs/data-dictionary.md`](docs/data-dictionary.md)
 - 数据画像报告：[`docs/data-profile.md`](docs/data-profile.md)
+- ODS 设计说明：[`docs/ods-design.md`](docs/ods-design.md)
+- Windows Spark 环境说明：[`docs/windows-spark-setup.md`](docs/windows-spark-setup.md)
 
 原始数据共有 2,756,101 条用户行为记录，包含 1,407,580 个用户和 235,061 个商品。公开数据集不会直接提交到本仓库。
 
 ## 快速开始
 
-使用 Python 3.11 或更高版本执行：
+建议使用 Python 3.11、Java 17 和 PySpark 3.5.3。Windows 本地写入 ODS 还需要配置
+`winutils.exe`，详细步骤见 [`docs/windows-spark-setup.md`](docs/windows-spark-setup.md)。
+
+安装 Python 依赖：
+
+```text
+python -m pip install -r requirements.txt
+```
+
+将原始数据放入 `data/raw` 后，依次执行：
 
 ```text
 python scripts/profile_events.py
 python scripts/create_sample.py
+python scripts/load_ods_events.py
 ```
 
-当前两个脚本仅使用 Python 标准库。PySpark 环境完成会在后续补充。
+ODS 输出位置：
+
+```text
+data/processed/ods/events
+```
 
 ## 开发计划
 
 - [x] 完成数据探查和数据字典
-- [ ] 完成 PySpark 环境与 ODS 导入
+- [x] 完成 PySpark 环境与 ODS 导入
 - [ ] 完成 DWD 清洗与维表
 - [ ] 完成 DWS / ADS 指标
 - [ ] 完成 MySQL 结果写入

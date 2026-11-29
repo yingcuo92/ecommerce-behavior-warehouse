@@ -33,9 +33,11 @@ data/processed/*
 *.csv
 *.jsonl
 *.parquet
-!data/sample/**/*.csv
-!data/sample/**/*.jsonl
-!data/sample/**/*.parquet
+
+# The generated sample stays local until the dataset license is confirmed.
+data/sample/*.csv
+data/sample/*.jsonl
+data/sample/*.parquet
 
 # Logs and temporary files
 *.log
